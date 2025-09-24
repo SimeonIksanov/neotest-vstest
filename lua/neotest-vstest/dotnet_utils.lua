@@ -2,6 +2,7 @@ local nio = require("nio")
 local lib = require("neotest.lib")
 local logger = require("neotest.logging")
 local files = require("neotest-vstest.files")
+local myUtils = require("neotest-vstest.myUtils")
 
 local dotnet_utils = {}
 
@@ -115,7 +116,9 @@ local project_semaphore = {}
 ---@param path string
 ---@return DotnetProjectInfo?
 function dotnet_utils.get_proj_info(path)
+  path = myUtils.convert_path(path)
   local normalized_path = vim.fs.normalize(path)
+  normalized_path = myUtils.convert_path(normalized_path)
   logger.debug("neotest-vstest: getting project info for " .. path)
 
   local proj_file
@@ -135,6 +138,7 @@ function dotnet_utils.get_proj_info(path)
   end
 
   proj_file = vim.fs.normalize(proj_file)
+  proj_file = myUtils.convert_path(proj_file)
 
   local semaphore
 
@@ -218,7 +222,7 @@ function dotnet_utils.get_proj_info(path)
     logger.debug(res.stdout)
   end
 
-  proj_info_cache[vim.fs.normalize(proj_data.proj_file)] = proj_data
+  proj_info_cache[myUtils.convert_path(vim.fs.normalize(proj_data.proj_file))] = proj_data
 
   for _, item in ipairs(output.Items.Compile) do
     file_to_project_map[vim.fs.normalize(item.FullPath)] = proj_data.proj_file

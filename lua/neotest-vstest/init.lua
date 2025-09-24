@@ -32,7 +32,9 @@ local function create_adapter(config)
     local lib = require("neotest.lib")
     local logger = require("neotest.logging")
     local dotnet_utils = require("neotest-vstest.dotnet_utils")
+    local myUtils = require("neotest-vstest.myUtils")
 
+    logger.info(string.format("isa: DotnetNeotestAdapter.root(%s)", path))
     if solution_dir then
       return solution_dir
     end
@@ -47,14 +49,17 @@ local function create_adapter(config)
       path = first_solution or path,
       limit = math.huge,
     })
+    solutions = myUtils.convert_path(solutions)
 
     logger.info(string.format("neotest-vstest: scanning %s for solution file...", first_solution))
     logger.info(solutions)
 
     solution = config.solution_selector and config.solution_selector(solutions) or nil
+    solution = myUtils.convert_path(solution)
 
     if not solution and vim.g.roslyn_nvim_selected_solution then
       solution = vim.g.roslyn_nvim_selected_solution
+      solution = myUtils.convert_path(solution)
       logger.info(string.format("neotest-vstest: using solution from roslyn.nvim %s", solution))
     end
 
@@ -102,6 +107,7 @@ local function create_adapter(config)
 
   function DotnetNeotestAdapter.is_test_file(file_path)
     local logger = require("neotest.logging")
+    logger.info(string.format("isa: DotnetNeotestAdapter.is_test_file(%s)", file_path))
     local dotnet_utils = require("neotest-vstest.dotnet_utils")
     local client_discovery = require("neotest-vstest.client")
 
@@ -126,6 +132,10 @@ local function create_adapter(config)
   end
 
   function DotnetNeotestAdapter.filter_dir(name, rel_path, root)
+    local logger = require("neotest.logging")
+    logger.info(
+      string.format("isa: DotnetNeotestAdapter.filter_dir(%s, %s, %s)", name, rel_path, root)
+    )
     local dotnet_utils = require("neotest-vstest.dotnet_utils")
 
     if name == "bin" or name == "obj" then
@@ -369,7 +379,10 @@ local function create_adapter(config)
     local logger = require("neotest.logging")
     local dotnet_utils = require("neotest-vstest.dotnet_utils")
     local client_discovery = require("neotest-vstest.client")
+    local myUtils = require("neotest-vstest.myUtils")
 
+    path = myUtils.convert_path(path)
+    logger.info(string.format("isa: DotnetNeotestAdapter.discover_positions(%s)", path))
     logger.info(string.format("neotest-vstest: scanning %s for tests...", path))
 
     local project = dotnet_utils.get_proj_info(path)
@@ -489,6 +502,7 @@ local function create_adapter(config)
     local utilities = require("neotest-vstest.utilities")
     local client_discovery = require("neotest-vstest.client")
 
+    logger.info(string.format("isa: DotnetNeotestAdapter.build_spec(%s)", args))
     local tree = args.tree
     if not tree then
       return
@@ -538,6 +552,7 @@ local function create_adapter(config)
     local types = require("neotest.types")
     local logger = require("neotest.logging")
 
+    logger.info(string.format("isa: DotnetNeotestAdapter.results(%s, %s)", spec, result))
     logger.info("neotest-vstest: waiting for test results")
     logger.debug(spec)
     logger.debug(result)
